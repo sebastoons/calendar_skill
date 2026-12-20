@@ -20,6 +20,7 @@ export default function Ramo({ id }) {
           <small>{a.icono} {a.nombre} · T{r.trimestre} {trimestres[r.trimestre].nombre}</small>
           <h1>{r.nombre}</h1>
           <p>{r.descripcion}</p>
+          {r.propio && <Link to={`/editor/${r.id}`} className="btn sec editar-ramo">✏️ Editar ramo</Link>}
         </div>
       </header>
       <div className="card"><Barra pct={s.pct} color={a.color} /><small>{s.dominado} de {s.total} unidades dominadas · {s.pct}%</small></div>

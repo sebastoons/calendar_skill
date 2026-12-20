@@ -247,3 +247,25 @@ select, input[type='date'], input[type='number'], .nota-input { width: 100%; fon
 .ev-prev { border-top: 1px solid var(--borde); padding: 10px 0; }
 .ev-prev b { margin-left: 6px; }
 .crit-res { list-style: none; padding: 0; margin: 6px 0; font-size: 0.85rem; line-height: 1.6; }
+
+/* ---- Etapa 5: gestión de ramos ---- */
+input:not([type]), input[type='text'] { width: 100%; font: inherit; padding: 9px 10px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; }
+.activo-btn { background: var(--acento) !important; color: #fff !important; }
+.ramo-wrap { display: flex; flex-direction: column; gap: 6px; }
+.ramo-wrap .card { margin: 0; flex: 1; }
+.ramo-acc .btn { width: 100%; padding: 7px; font-size: 0.85rem; }
+a.btn { display: inline-block; text-align: center; }
+.editar-ramo { margin-top: 10px; padding: 6px 12px; font-size: 0.85rem; }
+.fila-ed { display: grid; grid-template-columns: 80px 1fr; gap: 10px; }
+.ico-input input { text-align: center; font-size: 1.3rem; padding: 5px; }
+.temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 10px 0; }
+.ia-box { border: 1px dashed var(--borde); border-radius: 10px; padding: 12px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ia-box textarea { margin: 0; }
+.editor-u { padding: 0; overflow: hidden; }
+.editor-u-head { width: 100%; display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; background: none; border: 0; padding: 14px 16px; text-align: left; }
+.editor-u-body { padding: 0 16px 16px; }
+.sub-box { background: #f8fafc; border-radius: 10px; padding: 4px 12px 12px; margin-top: 12px; }
+.sub-box textarea { margin: 6px 0 0; }
+.paso-ed { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+.barra-guardar { position: sticky; bottom: 12px; background: #fffffff2; padding: 10px; border-radius: 12px; border: 1px solid var(--borde); }
+@media (max-width: 760px) { .barra-guardar { bottom: 76px; } .paso-ed { grid-template-columns: 1fr; gap: 2px; } }

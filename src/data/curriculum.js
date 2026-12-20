@@ -5,7 +5,13 @@ import oficios from './areas/oficios.js'
 import mente from './areas/mente.js'
 import tecnologia from './areas/tecnologia.js'
 
-export const areas = [dinero, seguridad, oficios, mente, tecnologia]
+export const areasBase = [dinero, seguridad, oficios, mente, tecnologia]
+
+// Listas vivas: se reconstruyen en el lugar con los ramos propios y los ocultos (Etapa 5)
+export const areas = []
+export const ramos = []
+export const unidades = []
+export const todasLasUnidades = [] // incluye ocultas, para no romper historiales
 
 export const estados = {
   pendiente: { label: 'No iniciado', color: '#9ca3af', emoji: '⚪' },
@@ -21,5 +27,25 @@ export const trimestres = {
   4: { nombre: 'Desafío final', meses: 'Dic' },
 }
 
-export const ramos = areas.flatMap((a) => a.ramos.map((r) => ({ ...r, areaId: a.id })))
-export const unidades = ramos.flatMap((r) => r.unidades.map((u, i) => ({ ...u, ramoId: r.id, orden: i + 1 })))
+function reemplazar(arr, nuevos) {
+  arr.splice(0, arr.length, ...nuevos)
+}
+
+export function reconstruir(propios = [], ocultos = []) {
+  const nuevasAreas = areasBase.map((a) => ({
+    ...a,
+    ramos: [...a.ramos.map((r) => ({ ...r, propio: false })), ...propios.filter((r) => r.areaId === a.id).map((r) => ({ ...r, propio: true }))],
+  }))
+  const todos = nuevasAreas.flatMap((a) => a.ramos.map((r) => ({ ...r, areaId: a.id })))
+  const conOrden = (r) => r.unidades.map((u, i) => ({ ...u, ramoId: r.id, orden: i + 1 }))
+  reemplazar(todasLasUnidades, todos.flatMap(conOrden))
+  const visibles = todos.filter((r) => !ocultos.includes(r.id))
+  reemplazar(areas, nuevasAreas.map((a) => ({ ...a, ramos: a.ramos.filter((r) => !ocultos.includes(r.id)) })))
+  reemplazar(ramos, visibles)
+  reemplazar(unidades, visibles.flatMap(conOrden))
+}
+
+export const ramosOcultos = (ocultos) =>
+  areasBase.flatMap((a) => a.ramos.filter((r) => ocultos.includes(r.id)).map((r) => ({ ...r, areaId: a.id })))
+
+reconstruir()

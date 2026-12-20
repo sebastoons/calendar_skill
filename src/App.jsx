@@ -6,6 +6,7 @@ import Unidad from './pages/Unidad.jsx'
 import Ajustes from './pages/Ajustes.jsx'
 import Calendario from './pages/Calendario.jsx'
 import Progreso from './pages/Progreso.jsx'
+import EditorRamo from './pages/EditorRamo.jsx'
 
 const nav = [
   { to: '/', label: 'Inicio', icono: '🏠' },
@@ -32,11 +33,12 @@ export default function App() {
   else if (seccion === 'ramo') pagina = <Ramo id={id} />
   else if (seccion === 'unidad') pagina = <Unidad key={id} id={id} tabInicial={query === 'eval' ? 'eval' : 'clase'} />
   else if (seccion === 'calendario') pagina = <Calendario />
+  else if (seccion === 'editor') pagina = <EditorRamo key={id ?? 'nuevo'} id={id} />
   else if (seccion === 'progreso') pagina = <Progreso />
   else if (seccion === 'ajustes') pagina = <Ajustes />
   else pagina = <Dashboard />
 
-  const activo = (to) => (to === '/' ? !seccion : ['ramo', 'unidad'].includes(seccion) ? to === '/plan' : path.startsWith(to))
+  const activo = (to) => (to === '/' ? !seccion : ['ramo', 'unidad', 'editor'].includes(seccion) ? to === '/plan' : path.startsWith(to))
 
   return (
     <div className="app">

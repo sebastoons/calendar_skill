@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { areas, ramos, unidades } from './data/curriculum.js'
+import { areas, ramos, unidades, reconstruir } from './data/curriculum.js'
 import { hoy, sumarDias, trimestreActual, minutos } from './fechas.js'
 
 const KEY = 'lifeskills:v2'
 const configBase = { porSemana: 3, dias: [1, 3, 5] } // días: 0=Dom … 6=Sáb
-const vacio = { progreso: {}, sesiones: [], config: configBase }
+const vacio = { progreso: {}, sesiones: [], config: configBase, propios: [], ocultos: [] }
 // progreso[unidadId] = { estado, notas, historial: [{ fecha, estado, nota? }] }
 // sesiones = [{ id, fecha, unidadId, actividad, duracion, estado: planificada|realizada|pospuesta, nota }]
 
@@ -20,14 +20,28 @@ function cargar() {
 let S = cargar()
 const oyentes = new Set()
 
+// Vista para la interfaz: solo sesiones y progreso de unidades visibles (ramos ocultos se conservan en S)
+let vista
+function actualizarVista() {
+  reconstruir(S.propios, S.ocultos)
+  const ids = new Set(unidades.map((u) => u.id))
+  vista = {
+    ...S,
+    sesiones: S.sesiones.filter((s) => ids.has(s.unidadId)),
+    progreso: Object.fromEntries(Object.entries(S.progreso).filter(([id]) => ids.has(id))),
+  }
+}
+actualizarVista()
+
 function guardar(cambios) {
   S = { ...S, ...cambios }
   localStorage.setItem(KEY, JSON.stringify(S))
-  oyentes.forEach((fn) => fn(S))
+  actualizarVista()
+  oyentes.forEach((fn) => fn(vista))
 }
 
 export function useStore() {
-  const [data, setData] = useState(S)
+  const [data, setData] = useState(vista)
   useEffect(() => {
     oyentes.add(setData)
     return () => oyentes.delete(setData)
@@ -76,12 +90,12 @@ export const setConfig = (c) => guardar({ config: { ...S.config, ...c } })
 
 // ---- Respaldo ----
 export const exportar = () =>
-  JSON.stringify({ app: 'lifeskills', version: 3, fecha: new Date().toISOString(), progreso: S.progreso, sesiones: S.sesiones, config: S.config }, null, 2)
+  JSON.stringify({ app: 'lifeskills', version: 5, fecha: new Date().toISOString(), progreso: S.progreso, sesiones: S.sesiones, config: S.config, propios: S.propios, ocultos: S.ocultos }, null, 2)
 
 export function importar(texto) {
   const d = JSON.parse(texto)
   if (d.app !== 'lifeskills' || typeof d.progreso !== 'object') throw new Error('Archivo no válido')
-  guardar({ progreso: d.progreso, sesiones: d.sesiones ?? [], config: { ...configBase, ...d.config } })
+  guardar({ progreso: d.progreso, sesiones: d.sesiones ?? [], config: { ...configBase, ...d.config }, propios: d.propios ?? [], ocultos: d.ocultos ?? [] })
 }
 
 export const reiniciar = () => guardar(vacio)
@@ -251,5 +265,23 @@ export function promedioNotas(progreso) {
   return areas.map((a) => {
     const n = evs.filter((e) => areaDeRamo(ramoDe(e.unidadId)?.id)?.id === a.id).map((e) => e.nota)
     return { area: a, prom: n.length ? Math.round((n.reduce((x, y) => x + y, 0) / n.length) * 10) / 10 : null, n: n.length }
+  })
+}
+
+// ---- Gestión de ramos (Etapa 5) ----
+export const ocultarRamo = (id) => guardar({ ocultos: [...new Set([...S.ocultos, id])] })
+export const restaurarRamo = (id) => guardar({ ocultos: S.ocultos.filter((x) => x !== id) })
+
+export function guardarRamoPropio(ramo) {
+  const existe = S.propios.some((r) => r.id === ramo.id)
+  guardar({ propios: existe ? S.propios.map((r) => (r.id === ramo.id ? ramo : r)) : [...S.propios, ramo] })
+}
+
+export function eliminarRamoPropio(id) {
+  const prefijo = id + '-'
+  guardar({
+    propios: S.propios.filter((r) => r.id !== id),
+    sesiones: S.sesiones.filter((s) => !s.unidadId.startsWith(prefijo)),
+    progreso: Object.fromEntries(Object.entries(S.progreso).filter(([k]) => !k.startsWith(prefijo))),
   })
 }
