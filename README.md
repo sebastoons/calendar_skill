@@ -20,7 +20,7 @@ Netlify publica automáticamente cada cambio en `main`. La configuración está 
 
 ## Datos
 
-Se guardan en el navegador de cada dispositivo. Para pasarlos de uno a otro: **Ajustes → Descargar respaldo**
+Se guardan en cada dispositivo y se sincronizan con Supabase usando un código secreto (**Ajustes → Sincronizar**). La base `ls_sync` solo guarda el hash del código y se accede por las funciones `ls_obtener` y `ls_guardar`. También puedes usar **Ajustes → Descargar respaldo**
 y luego **Restaurar respaldo** en el otro dispositivo.
 
 ## Desarrollo

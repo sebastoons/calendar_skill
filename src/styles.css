@@ -280,3 +280,13 @@ a.btn { display: inline-block; text-align: center; }
   }
 }
 @media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
+
+/* ---- Etapa 7: sincronización ---- */
+.sync-ind { font-size: 0.95rem; margin-left: 6px; }
+.sync-ind.sincronizando { display: inline-block; animation: girar 1.2s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.sync-movil { display: none; }
+@media (max-width: 760px) { .sync-movil { display: block; position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; } .main { position: relative; } }
+.sync-box { background: #f8fafc; border-radius: 10px; padding: 12px; margin-top: 10px; }
+.codigo { display: block; font-size: 1.15rem; font-weight: 700; letter-spacing: 1px; background: #fff; border: 2px dashed var(--acento); border-radius: 10px; padding: 12px; text-align: center; margin: 8px 0; word-break: break-all; }
+.logo { display: flex; align-items: center; gap: 4px; }

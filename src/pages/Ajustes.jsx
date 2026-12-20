@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore, exportar, importar, reiniciar, marcarRespaldo } from '../store.js'
+import { TarjetaSync } from '../components/Sync.jsx'
 import { puedeInstalar, alCambiarInstalable, instalar, esInstalada, esIOS } from '../pwa.js'
 
 export default function Ajustes() {
@@ -30,7 +31,7 @@ export default function Ajustes() {
 
   return (
     <>
-      <header className="titulo"><h1>Ajustes</h1><p>Los datos se guardan en este dispositivo.</p></header>
+      <header className="titulo"><h1>Ajustes</h1><p>Instalación, sincronización y respaldos.</p></header>
 
       <div className="card">
         <h3>📱 Instalar como app</h3>
@@ -55,9 +56,11 @@ export default function Ajustes() {
           )}
       </div>
 
+      <TarjetaSync />
+
       <div className="card">
         <h3>💾 Respaldo</h3>
-        <p>El teléfono y el computador guardan sus datos por separado. Descarga un respaldo para guardarlo o pasarlo a otro dispositivo.</p>
+        <p>Descarga una copia en archivo para guardarla por tu cuenta (recomendado aunque uses la sincronización).</p>
         <p className="ayuda-txt">Último respaldo: {config.ultimoRespaldo ? new Date(config.ultimoRespaldo).toLocaleDateString('es-CL') : 'nunca'}</p>
         <div className="botones">
           <button className="btn" onClick={descargar}>⬇️ Descargar respaldo</button>

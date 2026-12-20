@@ -33,12 +33,21 @@ function actualizarVista() {
 }
 actualizarVista()
 
-function guardar(cambios) {
-  S = { ...S, ...cambios }
+const alCambiar = new Set() // usado por la sincronización
+
+function guardar(cambios, { remoto = false } = {}) {
+  S = { ...S, ...cambios, ...(remoto ? {} : { actualizado: new Date().toISOString() }) }
   localStorage.setItem(KEY, JSON.stringify(S))
   actualizarVista()
   oyentes.forEach((fn) => fn(vista))
+  if (!remoto) alCambiar.forEach((fn) => fn())
 }
+
+// ---- Sincronización (Etapa 7) ----
+export const escucharCambios = (fn) => { alCambiar.add(fn); return () => alCambiar.delete(fn) }
+export const datosParaNube = () => ({ progreso: S.progreso, sesiones: S.sesiones, config: S.config, propios: S.propios, ocultos: S.ocultos, actualizado: S.actualizado ?? null })
+export const aplicarDesdeNube = (d) =>
+  guardar({ progreso: d.progreso ?? {}, sesiones: d.sesiones ?? [], config: { ...configBase, ...d.config }, propios: d.propios ?? [], ocultos: d.ocultos ?? [], actualizado: d.actualizado ?? null }, { remoto: true })
 
 export function useStore() {
   const [data, setData] = useState(vista)
@@ -289,6 +298,7 @@ export function eliminarRamoPropio(id) {
 // ---- Respaldo: recordatorio (Etapa 6) ----
 export const marcarRespaldo = () => setConfig({ ultimoRespaldo: new Date().toISOString() })
 export function necesitaRespaldo({ config, sesiones, progreso }) {
+  if (localStorage.getItem('lifeskills:sync')) return false
   const hayDatos = sesiones.length > 0 || Object.keys(progreso).length > 0
   if (!hayDatos) return false
   if (!config.ultimoRespaldo) return true

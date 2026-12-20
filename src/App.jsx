@@ -7,6 +7,7 @@ import Ajustes from './pages/Ajustes.jsx'
 import Calendario from './pages/Calendario.jsx'
 import Progreso from './pages/Progreso.jsx'
 import EditorRamo from './pages/EditorRamo.jsx'
+import { IndicadorSync } from './components/Sync.jsx'
 
 const nav = [
   { to: '/', label: 'Inicio', icono: '🏠' },
@@ -43,14 +44,14 @@ export default function App() {
   return (
     <div className="app">
       <nav className="nav">
-        <div className="logo">🎓 <span>LifeSkills</span></div>
+        <div className="logo">🎓 <span>LifeSkills</span> <IndicadorSync /></div>
         {nav.map((n) => (
           <a key={n.to} href={`#${n.to}`} className={activo(n.to) ? 'activo' : ''}>
             <i>{n.icono}</i><span>{n.label}</span>
           </a>
         ))}
       </nav>
-      <main className="main">{pagina}</main>
+      <main className="main"><div className="sync-movil"><IndicadorSync /></div>{pagina}</main>
     </div>
   )
 }
