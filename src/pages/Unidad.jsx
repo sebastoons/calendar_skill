@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ramos, unidades, estados } from '../data/curriculum.js'
 import { useStore, setEstado, setNotas, areaDeRamo } from '../store.js'
 import { Link } from '../components/ui.jsx'
+import { AgendarModal } from '../components/sesiones.jsx'
 
 const pasos = [
   ['inicio', '1. Inicio', 'Activar y motivar'],
@@ -15,6 +16,7 @@ export default function Unidad({ id }) {
   const { progreso } = useStore()
   const u = unidades.find((x) => x.id === id)
   const [tab, setTab] = useState('clase')
+  const [agendar, setAgendar] = useState(false)
   if (!u) return <p>Unidad no encontrada. <Link to="/plan">Volver</Link></p>
   const r = ramos.find((x) => x.id === u.ramoId)
   const a = areaDeRamo(u.ramoId)
@@ -29,7 +31,9 @@ export default function Unidad({ id }) {
         <small>Unidad {u.orden} de {hermanas.length} · ⏱ {u.duracion}</small>
         <h1>{u.titulo}</h1>
         <p className="objetivo">🎯 {u.objetivo}</p>
+        <button className="btn agendar-btn" onClick={() => setAgendar(true)}>📅 Agendar esta unidad</button>
       </header>
+      {agendar && <AgendarModal unidadId={id} onClose={() => setAgendar(false)} />}
 
       <div className="card estado-box">
         <small>Resultado de la observación</small>
@@ -99,7 +103,7 @@ export default function Unidad({ id }) {
           {p.historial.length === 0 && <p className="vacio">Sin registros aún.</p>}
           <ul className="historial">
             {[...p.historial].reverse().map((h, i) => (
-              <li key={i}>{new Date(h.fecha).toLocaleDateString('es-CL')} — {estados[h.estado].emoji} {estados[h.estado].label}</li>
+              <li key={i}>{new Date(h.fecha).toLocaleDateString('es-CL')} — {estados[h.estado].emoji} {estados[h.estado].label}{h.nota && <em> — {h.nota}</em>}</li>
             ))}
           </ul>
         </div>

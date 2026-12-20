@@ -4,9 +4,11 @@ import Plan from './pages/Plan.jsx'
 import Ramo from './pages/Ramo.jsx'
 import Unidad from './pages/Unidad.jsx'
 import Ajustes from './pages/Ajustes.jsx'
+import Calendario from './pages/Calendario.jsx'
 
 const nav = [
   { to: '/', label: 'Inicio', icono: '🏠' },
+  { to: '/calendario', label: 'Calendario', icono: '📅' },
   { to: '/plan', label: 'Plan de estudios', icono: '📚' },
   { to: '/ajustes', label: 'Ajustes', icono: '⚙️' },
 ]
@@ -26,6 +28,7 @@ export default function App() {
   if (seccion === 'plan') pagina = <Plan />
   else if (seccion === 'ramo') pagina = <Ramo id={id} />
   else if (seccion === 'unidad') pagina = <Unidad id={id} />
+  else if (seccion === 'calendario') pagina = <Calendario />
   else if (seccion === 'ajustes') pagina = <Ajustes />
   else pagina = <Dashboard />
 
