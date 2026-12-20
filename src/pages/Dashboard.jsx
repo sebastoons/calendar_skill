@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { areas, estados, unidades, ramos } from '../data/curriculum.js'
-import { useStore, resumen, unidadesDeArea, sugerencias, continuar, areaDeRamo, ramoDe, nombreActividad } from '../store.js'
+import { useStore, necesitaRespaldo, resumen, unidadesDeArea, sugerencias, continuar, areaDeRamo, ramoDe, nombreActividad } from '../store.js'
 import { hoy, sumarDias } from '../fechas.js'
 import { Barra, Chip, Link } from '../components/ui.jsx'
 import { AgendarModal, SesionCard, etiquetaFecha } from '../components/sesiones.jsx'
@@ -26,6 +26,10 @@ export default function Dashboard() {
         <h1>Panel de aprendizaje</h1>
         <p>3.º básico · {ramos.length} ramos · {unidades.length} unidades</p>
       </header>
+
+      {necesitaRespaldo(data) && (
+        <div className="aviso respaldo">💾 Han pasado más de 2 semanas sin respaldo. <a href="#/ajustes">Descargar respaldo →</a></div>
+      )}
 
       <section className="grid kpis">
         <div className="card kpi">

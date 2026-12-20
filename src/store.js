@@ -285,3 +285,12 @@ export function eliminarRamoPropio(id) {
     progreso: Object.fromEntries(Object.entries(S.progreso).filter(([k]) => !k.startsWith(prefijo))),
   })
 }
+
+// ---- Respaldo: recordatorio (Etapa 6) ----
+export const marcarRespaldo = () => setConfig({ ultimoRespaldo: new Date().toISOString() })
+export function necesitaRespaldo({ config, sesiones, progreso }) {
+  const hayDatos = sesiones.length > 0 || Object.keys(progreso).length > 0
+  if (!hayDatos) return false
+  if (!config.ultimoRespaldo) return true
+  return Date.now() - new Date(config.ultimoRespaldo).getTime() > 14 * 864e5
+}

@@ -269,3 +269,14 @@ a.btn { display: inline-block; text-align: center; }
 .paso-ed { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-top: 6px; }
 .barra-guardar { position: sticky; bottom: 12px; background: #fffffff2; padding: 10px; border-radius: 12px; border: 1px solid var(--borde); }
 @media (max-width: 760px) { .barra-guardar { bottom: 76px; } .paso-ed { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---- Etapa 6: app instalable ---- */
+.pasos-inst { line-height: 1.8; padding-left: 20px; }
+.respaldo a { color: var(--acento); font-weight: 600; }
+@supports (padding: env(safe-area-inset-bottom)) {
+  @media (max-width: 760px) {
+    .nav { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    .main { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  }
+}
+@media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
