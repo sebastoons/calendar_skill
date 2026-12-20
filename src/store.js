@@ -175,3 +175,81 @@ export function proponerSemana(data, lunes) {
   const sug = sugerencias(data, { max: fechas.length, desde: lunes })
   return fechas.sort().map((fecha, i) => sug[i] && { fecha, unidadId: sug[i].u.id, actividad: sug[i].actividad }).filter(Boolean)
 }
+
+// ---- Evaluaciones (Etapa 4) ----
+// criterios: array con 2 = logrado, 1 = con ayuda, 0 = no logrado (uno por criterio de la unidad)
+export function estadoDesdeCriterios(criterios) {
+  const n = criterios.length || 1
+  const logrados = criterios.filter((c) => c === 2).length
+  const puntos = criterios.reduce((a, c) => a + c, 0) / (2 * n)
+  if (logrados === n) return 'dominado'
+  if (puntos >= 0.5) return 'practica'
+  return 'ayuda'
+}
+
+export function guardarEvaluacion(id, { criterios, nota, obs, estado }) {
+  const u = getUnidad(id)
+  const ev = { fecha: new Date().toISOString(), criterios, nota: nota || null, obs: obs || '', estado }
+  const evaluaciones = [...(u.evaluaciones ?? []), ev]
+  guardar({ progreso: { ...S.progreso, [id]: { ...u, evaluaciones } } })
+  setEstado(id, estado, obs ? `Evaluación: ${obs}` : 'Evaluación registrada', true)
+}
+
+export const todasEvaluaciones = (progreso) =>
+  Object.entries(progreso)
+    .flatMap(([id, p]) => (p.evaluaciones ?? []).map((e) => ({ ...e, unidadId: id })))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+
+// Unidades trabajadas (con sesiones realizadas o estado distinto de pendiente) sin evaluación formal
+export function evaluacionesPendientes({ progreso, sesiones }) {
+  const trabajadas = new Set(sesiones.filter((s) => s.estado === 'realizada').map((s) => s.unidadId))
+  Object.entries(progreso).forEach(([id, p]) => p.estado !== 'pendiente' && trabajadas.add(id))
+  return unidades.filter((u) => trabajadas.has(u.id) && !(progreso[u.id]?.evaluaciones?.length))
+}
+
+// ---- Estadísticas ----
+// % general al cierre de cada una de las últimas N semanas, reconstruido desde el historial
+export function serieProgreso(progreso, semanas = 12) {
+  const eventos = Object.entries(progreso).flatMap(([id, p]) => p.historial.map((h) => ({ id, ...h })))
+  eventos.sort((a, b) => a.fecha.localeCompare(b.fecha))
+  const fin = new Date()
+  fin.setHours(23, 59, 59)
+  const out = []
+  for (let i = semanas - 1; i >= 0; i--) {
+    const corte = new Date(fin)
+    corte.setDate(corte.getDate() - i * 7)
+    const estado = {}
+    for (const e of eventos) if (new Date(e.fecha) <= corte) estado[e.id] = e.estado
+    const pts = Object.values(estado).reduce((a, e) => a + peso[e], 0)
+    out.push({ fecha: corte, pct: Math.round((pts / unidades.length) * 1000) / 10 })
+  }
+  return out
+}
+
+export function sesionesPorSemana(sesiones, semanas = 8, lunesActual) {
+  const out = []
+  for (let i = semanas - 1; i >= 0; i--) {
+    const ini = sumarDias(lunesActual, -7 * i)
+    const fin = sumarDias(ini, 6)
+    const enSemana = sesiones.filter((s) => s.estado === 'realizada' && s.fecha >= ini && s.fecha <= fin)
+    out.push({ ini, n: enSemana.length, min: enSemana.reduce((a, s) => a + (Number(s.duracion) || 0), 0) })
+  }
+  return out
+}
+
+export function minutosPorArea(sesiones) {
+  return areas.map((a) => ({
+    area: a,
+    min: sesiones
+      .filter((s) => s.estado === 'realizada' && areaDeRamo(ramoDe(s.unidadId)?.id)?.id === a.id)
+      .reduce((t, s) => t + (Number(s.duracion) || 0), 0),
+  }))
+}
+
+export function promedioNotas(progreso) {
+  const evs = todasEvaluaciones(progreso).filter((e) => e.nota)
+  return areas.map((a) => {
+    const n = evs.filter((e) => areaDeRamo(ramoDe(e.unidadId)?.id)?.id === a.id).map((e) => e.nota)
+    return { area: a, prom: n.length ? Math.round((n.reduce((x, y) => x + y, 0) / n.length) * 10) / 10 : null, n: n.length }
+  })
+}

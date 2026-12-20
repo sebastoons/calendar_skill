@@ -5,11 +5,13 @@ import Ramo from './pages/Ramo.jsx'
 import Unidad from './pages/Unidad.jsx'
 import Ajustes from './pages/Ajustes.jsx'
 import Calendario from './pages/Calendario.jsx'
+import Progreso from './pages/Progreso.jsx'
 
 const nav = [
   { to: '/', label: 'Inicio', icono: '🏠' },
   { to: '/calendario', label: 'Calendario', icono: '📅' },
   { to: '/plan', label: 'Plan de estudios', icono: '📚' },
+  { to: '/progreso', label: 'Progreso', icono: '📈' },
   { to: '/ajustes', label: 'Ajustes', icono: '⚙️' },
 ]
 
@@ -23,12 +25,14 @@ export default function App() {
     return () => window.removeEventListener('hashchange', fn)
   }, [])
 
-  const [, seccion, id] = path.split('/')
+  const [ruta0, query = ''] = path.split('?')
+  const [, seccion, id] = ruta0.split('/')
   let pagina
   if (seccion === 'plan') pagina = <Plan />
   else if (seccion === 'ramo') pagina = <Ramo id={id} />
-  else if (seccion === 'unidad') pagina = <Unidad id={id} />
+  else if (seccion === 'unidad') pagina = <Unidad key={id} id={id} tabInicial={query === 'eval' ? 'eval' : 'clase'} />
   else if (seccion === 'calendario') pagina = <Calendario />
+  else if (seccion === 'progreso') pagina = <Progreso />
   else if (seccion === 'ajustes') pagina = <Ajustes />
   else pagina = <Dashboard />
 

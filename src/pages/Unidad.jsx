@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ramos, unidades, estados } from '../data/curriculum.js'
-import { useStore, setEstado, setNotas, areaDeRamo } from '../store.js'
+import { useStore, setEstado, setNotas, areaDeRamo, guardarEvaluacion, estadoDesdeCriterios } from '../store.js'
+import { Chip } from '../components/ui.jsx'
 import { Link } from '../components/ui.jsx'
 import { AgendarModal } from '../components/sesiones.jsx'
 
@@ -12,10 +13,10 @@ const pasos = [
   ['cierre', '5. Cierre', 'Reflexión'],
 ]
 
-export default function Unidad({ id }) {
+export default function Unidad({ id, tabInicial = 'clase' }) {
   const { progreso } = useStore()
   const u = unidades.find((x) => x.id === id)
-  const [tab, setTab] = useState('clase')
+  const [tab, setTab] = useState(tabInicial)
   const [agendar, setAgendar] = useState(false)
   if (!u) return <p>Unidad no encontrada. <Link to="/plan">Volver</Link></p>
   const r = ramos.find((x) => x.id === u.ramoId)
@@ -87,13 +88,7 @@ export default function Unidad({ id }) {
         </>
       )}
 
-      {tab === 'eval' && (
-        <div className="card">
-          <h3>Qué observar</h3>
-          <ul className="check">{u.evaluacion.map((x) => <li key={x}>{x}</li>)}</ul>
-          <p className="ayuda-txt">🟢 Dominado: lo hace solo · 🟡 Practicando: con ayuda · 🔴 Necesita ayuda: aún no lo logra</p>
-        </div>
-      )}
+      {tab === 'eval' && <Evaluar key={id} u={u} evaluaciones={p.evaluaciones ?? []} />}
 
       {tab === 'notas' && (
         <div className="card">
@@ -119,5 +114,72 @@ function Notas({ id, valor }) {
   return (
     <textarea rows={5} value={txt} placeholder="Qué logró, qué le costó, qué repetir…"
       onChange={(e) => setTxt(e.target.value)} onBlur={() => setNotas(id, txt)} />
+  )
+}
+
+const niveles = [[2, '✅ Logrado'], [1, '🤝 Con ayuda'], [0, '❌ Aún no']]
+
+function Evaluar({ u, evaluaciones }) {
+  const [criterios, setCriterios] = useState(u.evaluacion.map(() => null))
+  const [nota, setNota] = useState('')
+  const [obs, setObs] = useState('')
+  const [ok, setOk] = useState(false)
+  const completos = criterios.every((c) => c !== null)
+  const sugerido = completos ? estadoDesdeCriterios(criterios) : null
+  const [estado, setEstadoSel] = useState(null)
+  const final = estado ?? sugerido
+
+  const guardar = () => {
+    const n = parseFloat(String(nota).replace(',', '.'))
+    guardarEvaluacion(u.id, { criterios, nota: n >= 1 && n <= 7 ? n : null, obs: obs.trim(), estado: final })
+    setCriterios(u.evaluacion.map(() => null)); setNota(''); setObs(''); setEstadoSel(null); setOk(true)
+  }
+
+  return (
+    <>
+      <div className="card">
+        <h3>Evaluar según lo observado</h3>
+        <p className="ayuda-txt">Marca cada criterio mientras el niño realiza el reto. El estado se sugiere solo; puedes cambiarlo.</p>
+        {u.evaluacion.map((c, i) => (
+          <div key={c} className="criterio">
+            <span>{c}</span>
+            <div className="niveles">
+              {niveles.map(([v, l]) => (
+                <button key={v} className={criterios[i] === v ? 'sel' : ''} onClick={() => { setOk(false); setCriterios(criterios.map((x, j) => (j === i ? v : x))) }}>{l}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div className="fila2">
+          <div>
+            <label>Nota 1,0–7,0 (opcional)</label>
+            <input type="text" inputMode="decimal" className="nota-input" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Ej: 6,5" />
+          </div>
+          <div>
+            <label>Resultado</label>
+            <select value={final ?? ''} disabled={!completos} onChange={(e) => setEstadoSel(e.target.value)}>
+              {!completos && <option value="">Completa los criterios</option>}
+              {['dominado', 'practica', 'ayuda'].map((k) => <option key={k} value={k}>{estados[k].emoji} {estados[k].label}{k === sugerido ? ' (sugerido)' : ''}</option>)}
+            </select>
+          </div>
+        </div>
+        <label>Observación</label>
+        <textarea rows={3} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ej: lo hizo solo, le costó calcular el vuelto…" />
+        <button className="btn ancho" disabled={!completos} onClick={guardar}>Guardar evaluación</button>
+        {ok && <p className="msg">✅ Evaluación guardada y estado actualizado.</p>}
+      </div>
+      {evaluaciones.length > 0 && (
+        <div className="card">
+          <h3>Evaluaciones anteriores</h3>
+          {[...evaluaciones].reverse().map((e, i) => (
+            <div key={i} className="ev-prev">
+              <div><small>{new Date(e.fecha).toLocaleDateString('es-CL')}</small> <Chip estado={e.estado} /> {e.nota && <b>Nota {e.nota.toFixed(1).replace('.', ',')}</b>}</div>
+              <ul className="crit-res">{u.evaluacion.map((c, j) => <li key={c}>{['❌', '🤝', '✅'][e.criterios[j]]} {c}</li>)}</ul>
+              {e.obs && <small className="nota">“{e.obs}”</small>}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
   )
 }
