@@ -1,17 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ramos, unidades, estados } from '../data/curriculum.js'
 import { useStore, setEstado, setNotas, areaDeRamo, guardarEvaluacion, estadoDesdeCriterios } from '../store.js'
 import { Chip, Link, toast, Vacio } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
+import { PASOS, normClase, minTexto } from '../data/clase.js'
 import { AgendarModal } from '../components/sesiones.jsx'
 
-const pasos = [
-  ['inicio', 'Inicio', 'Activar y motivar'],
-  ['explica', 'Explicación', 'Idea clave en simple'],
-  ['practica', 'Práctica guiada', 'Lo hacen juntos'],
-  ['reto', 'Reto', 'Lo hace solo'],
-  ['cierre', 'Cierre', 'Reflexión'],
-]
 
 export default function Unidad({ id, tabInicial = 'clase' }) {
   const { progreso } = useStore()
@@ -55,20 +49,7 @@ export default function Unidad({ id, tabInicial = 'clase' }) {
         ))}
       </div>
 
-      {tab === 'clase' && (
-        <div className="card">
-          <h3>Materiales</h3>
-          <ul className="tags">{u.materiales.map((m) => <li key={m}>{m}</li>)}</ul>
-          <div className="pasos">
-            {pasos.map(([k, t, s], i) => (
-              <div key={k} className="paso">
-                <span className="paso-n">{i + 1}</span><b>{t}</b><small>{s}</small>
-                <p>{u.clase[k]}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {tab === 'clase' && <Clase u={u} onEvaluar={() => { setTab('eval'); window.scrollTo(0, 0) }} />}
 
       {tab === 'act' && (
         <>
@@ -181,5 +162,90 @@ function Evaluar({ u, evaluaciones }) {
         </div>
       )}
     </>
+  )
+}
+
+function Paso({ k, i, x, t, sub }) {
+  return (
+    <div className="paso" id={`paso-${k}`}>
+      <div className="paso-cab">
+        <span className="paso-n">{i + 1}</span>
+        <div><b>{t}</b><small>{sub}</small></div>
+        {x.min !== '' && <span className="paso-min"><Icon n="reloj" size={13} />{minTexto(x.min)}</span>}
+      </div>
+      {x.hacer && <div className="paso-bloque"><span className="paso-et">Qué hacer</span><p>{x.hacer}</p></div>}
+      {x.decir && <div className="paso-decir"><span className="paso-et">Qué decir</span><p>“{x.decir}”</p></div>}
+      {x.espera && <div className="paso-espera"><Icon n="objetivo" size={16} /><p><b>Qué observar: </b>{x.espera}</p></div>}
+    </div>
+  )
+}
+
+function Clase({ u, onEvaluar }) {
+  const c = normClase(u.clase)
+  const [guiado, setGuiado] = useState(false)
+  const total = PASOS.reduce((a, [k]) => a + (typeof c[k].min === 'number' ? c[k].min : 0), 0)
+  return (
+    <>
+      <div className="card">
+        <div className="clase-top">
+          <div><h3>Clase guiada</h3><small>{total ? `${total} min aprox. · ` : ''}5 pasos</small></div>
+          <button className="btn" onClick={() => setGuiado(true)}><Icon n="jugar" size={16} /> Iniciar</button>
+        </div>
+        {c.prep && <div className="prep"><Icon n="lista" size={18} /><div><b>Antes de empezar</b><p>{c.prep}</p></div></div>}
+        <span className="paso-et">Materiales</span>
+        <ul className="tags">{u.materiales.map((m) => <li key={m}>{m}</li>)}</ul>
+        <div className="pasos">
+          {PASOS.map(([k, t, sub], i) => <Paso key={k} k={k} i={i} x={c[k]} t={t} sub={sub} />)}
+        </div>
+      </div>
+      {guiado && <ModoGuiado c={c} u={u} onClose={() => setGuiado(false)} onEvaluar={() => { setGuiado(false); onEvaluar() }} />}
+    </>
+  )
+}
+
+// Vista paso a paso a pantalla completa, con cronómetro por paso
+function ModoGuiado({ c, u, onClose, onEvaluar }) {
+  const [i, setI] = useState(0)
+  const [seg, setSeg] = useState(null)
+  const [k, t, sub] = PASOS[i]
+  const x = c[k]
+  useEffect(() => { setSeg(typeof x.min === 'number' ? x.min * 60 : null) }, [i])
+  const [corre, setCorre] = useState(false)
+  useEffect(() => {
+    if (!corre || seg === null) return
+    const id = setInterval(() => setSeg((v) => (v > 0 ? v - 1 : 0)), 1000)
+    return () => clearInterval(id)
+  }, [corre, seg === null])
+  useEffect(() => { document.body.classList.add('sin-scroll'); return () => document.body.classList.remove('sin-scroll') }, [])
+  const mmss = (v) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`
+  const ir = (n) => { setI(n); setCorre(false) }
+  return (
+    <div className="guiado">
+      <div className="guiado-top">
+        <button className="x" onClick={onClose} aria-label="Cerrar"><Icon n="x" size={18} /></button>
+        <small>{u.titulo}</small>
+        <span className="guiado-n">{i + 1}/{PASOS.length}</span>
+      </div>
+      <div className="guiado-barra">{PASOS.map((_, j) => <span key={j} className={j <= i ? 'on' : ''} onClick={() => ir(j)} />)}</div>
+      <div key={i} className="guiado-cuerpo">
+        <small className="sobre">{sub}</small>
+        <h2>{t}</h2>
+        {seg !== null && (
+          <button className={`crono ${seg === 0 ? 'fin' : ''}`} onClick={() => setCorre(!corre)}>
+            <Icon n={corre ? 'reloj' : 'jugar'} size={16} /> {mmss(seg)} {seg === 0 ? '· tiempo' : corre ? '' : '· iniciar'}
+          </button>
+        )}
+        {x.hacer && <div className="paso-bloque"><span className="paso-et">Qué hacer</span><p>{x.hacer}</p></div>}
+        {x.decir && <div className="paso-decir"><span className="paso-et">Qué decir</span><p>“{x.decir}”</p></div>}
+        {x.espera && <div className="paso-espera"><Icon n="objetivo" size={16} /><p><b>Qué observar: </b>{x.espera}</p></div>}
+        {k === 'cierre' && <button className="btn sec ancho" onClick={onEvaluar}><Icon n="evaluar" size={16} /> Ir a evaluar</button>}
+      </div>
+      <div className="guiado-pie">
+        <button className="btn sec" disabled={i === 0} onClick={() => ir(i - 1)}><Icon n="izq" size={18} /> Anterior</button>
+        {i < PASOS.length - 1
+          ? <button className="btn" onClick={() => ir(i + 1)}>Siguiente <Icon n="der" size={18} /></button>
+          : <button className="btn" onClick={onClose}><Icon n="check" size={18} /> Terminar</button>}
+      </div>
+    </div>
   )
 }

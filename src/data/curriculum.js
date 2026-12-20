@@ -4,8 +4,10 @@ import seguridad from './areas/seguridad.js'
 import oficios from './areas/oficios.js'
 import mente from './areas/mente.js'
 import tecnologia from './areas/tecnologia.js'
+import clases from './clases/index.js'
 
 export const areasBase = [dinero, seguridad, oficios, mente, tecnologia]
+for (const a of areasBase) for (const r of a.ramos) for (const u of r.unidades) if (clases[u.id]) u.clase = clases[u.id]
 
 // Listas vivas: se reconstruyen en el lugar con los ramos propios y los ocultos (Etapa 5)
 export const areas = []

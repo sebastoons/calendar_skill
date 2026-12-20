@@ -4,9 +4,9 @@ import { useStore, guardarRamoPropio, eliminarRamoPropio } from '../store.js'
 import { generarUnidades, nuevoIdRamo, promptIA, leerUnidadesIA } from '../generador.js'
 import { Link, toast } from '../components/ui.jsx'
 import Icon, { iconosRamo } from '../components/Icon.jsx'
+import { PASOS, normClase } from '../data/clase.js'
 
 const lineas = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean)
-const pasos = [['inicio', 'Inicio'], ['explica', 'Explicación'], ['practica', 'Práctica guiada'], ['reto', 'Reto'], ['cierre', 'Cierre']]
 
 export default function EditorRamo({ id }) {
   const { propios } = useStore()
@@ -120,9 +120,20 @@ export default function EditorRamo({ id }) {
               <label>Otras ideas (una por línea)</label><textarea rows={3} defaultValue={u.ideas.join('\n')} onBlur={(e) => setU(i, { ideas: lineas(e.target.value) })} />
               <div className="sub-box">
                 <label>Clase guiada</label>
-                {pasos.map(([k, l]) => (
-                  <div key={k} className="paso-ed"><small>{l}</small><input value={u.clase[k]} onChange={(e) => setU(i, { clase: { ...u.clase, [k]: e.target.value } })} /></div>
-                ))}
+                <small>Antes de empezar (qué preparar)</small>
+                <textarea rows={2} value={normClase(u.clase).prep} onChange={(e) => setU(i, { clase: { ...normClase(u.clase), prep: e.target.value } })} />
+                {PASOS.map(([k, l]) => {
+                  const c = normClase(u.clase)
+                  const setP = (campo, v) => setU(i, { clase: { ...c, [k]: { ...c[k], [campo]: campo === 'min' ? (Number(v) || v) : v } } })
+                  return (
+                    <div key={k} className="paso-ed2">
+                      <div className="paso-ed2-cab"><b>{l}</b><input className="min-input" value={c[k].min} onChange={(e) => setP('min', e.target.value)} placeholder="min" aria-label="Minutos" /></div>
+                      <textarea rows={3} value={c[k].hacer} onChange={(e) => setP('hacer', e.target.value)} placeholder="Qué hacer (paso a paso)" />
+                      <input value={c[k].decir} onChange={(e) => setP('decir', e.target.value)} placeholder="Qué decir al niño" />
+                      <input value={c[k].espera} onChange={(e) => setP('espera', e.target.value)} placeholder="Qué observar / respuesta esperada" />
+                    </div>
+                  )
+                })}
               </div>
               <label>Qué observar para evaluar (uno por línea)</label><textarea rows={3} defaultValue={u.evaluacion.join('\n')} onBlur={(e) => setU(i, { evaluacion: lineas(e.target.value) })} />
               <label>Nota de seguridad (opcional)</label><input value={u.seguridad ?? ''} onChange={(e) => setU(i, { seguridad: e.target.value || undefined })} />

@@ -462,3 +462,51 @@ textarea { resize: vertical; margin-bottom: 4px; line-height: 1.45; }
 @media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .sobre::first-letter, .proxima > span::first-letter, .cal-nav b::first-letter { text-transform: uppercase; }
+
+/* ---------- Clase guiada detallada ---------- */
+.clase-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.clase-top h3 { margin: 0; }
+.prep { display: flex; gap: 10px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.prep .icon { color: #0284c7; margin-top: 2px; }
+.prep p { font-size: 0.92rem; margin-top: 2px; }
+.paso-et { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sub); margin-bottom: 4px; }
+.paso { display: block; padding: 16px 0; border-top: 1px solid var(--borde); }
+.paso-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.paso-cab > div { flex: 1; display: flex; flex-direction: column; }
+.paso-cab .paso-n { grid-row: auto; }
+.paso-min { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 600; color: var(--sub); background: var(--suave); padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.paso-bloque p, .paso-decir p, .paso-espera p { margin: 0; line-height: 1.6; white-space: pre-line; color: #344054; }
+.paso-bloque { margin-bottom: 10px; }
+.paso-decir { background: color-mix(in srgb, var(--c) 7%, white); border-left: 3px solid var(--c); border-radius: 0 12px 12px 0; padding: 10px 12px; margin-bottom: 10px; }
+.paso-decir p { font-style: italic; color: var(--txt); }
+.paso-espera { display: flex; gap: 8px; font-size: 0.88rem; background: #f0fdf4; border-radius: 10px; padding: 9px 12px; }
+.paso-espera .icon { color: #16a34a; margin-top: 3px; }
+.paso-espera p { color: #14532d; }
+.guiado { position: fixed; inset: 0; z-index: 70; background: var(--card); display: flex; flex-direction: column; animation: subir .3s var(--ease); }
+.guiado-top { display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px; }
+.guiado-top small { flex: 1; text-align: center; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guiado-n { font-weight: 700; font-size: 0.85rem; color: var(--sub); min-width: 34px; text-align: right; }
+.guiado-barra { display: flex; gap: 4px; padding: 4px 16px 0; }
+.guiado-barra span { flex: 1; height: 5px; border-radius: 99px; background: var(--borde); cursor: pointer; transition: background .2s; }
+.guiado-barra span.on { background: var(--c); }
+.guiado-cuerpo { flex: 1; overflow-y: auto; padding: 22px 20px; max-width: 680px; width: 100%; margin: 0 auto; animation: entrar .3s var(--ease); }
+.guiado-cuerpo h2 { font-size: 1.6rem; margin-bottom: 14px; }
+.guiado-cuerpo .paso-bloque p, .guiado-cuerpo .paso-decir p { font-size: 1.08rem; }
+.crono { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--suave); border-radius: 99px; padding: 8px 14px; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 18px; }
+.crono.fin { background: #fef3c7; color: #92400e; }
+.guiado-pie { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--borde); max-width: 680px; width: 100%; margin: 0 auto; }
+.guiado-pie .btn { padding: 14px; font-size: 1rem; }
+.paso-ed2 { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--borde); }
+.paso-ed2 textarea { margin: 0; }
+.paso-ed2-cab { display: flex; justify-content: space-between; align-items: center; }
+.min-input { width: 80px !important; text-align: center; padding: 6px !important; }
+
+/* ===== Pasada móvil: objetivos táctiles ≥44px ===== */
+@media (max-width: 760px) {
+  .btn { min-height: 44px; }
+  .btn.chico, .btn.mini { min-height: 40px; }
+  .sesion-acc button, .lista-ses .sesion-acc button, .dia .sesion-acc button { height: 44px; min-width: 44px; }
+  .segmentos button, .pildoras button { min-height: 40px; }
+  input, select, textarea { font-size: 16px; } /* evita zoom en iOS */
+  .guiado-pie .btn { min-height: 52px; font-size: 1rem; }
+}
