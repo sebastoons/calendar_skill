@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { useStore, proponerSemana, agregarSesion, posponer, setConfig, ramoDe, areaDeRamo } from '../store.js'
 import { hoy, sumarDias, lunesDe, aFecha, iso, diasCortos, meses, bonita } from '../fechas.js'
 import { AgendarModal, SesionCard, Modal } from '../components/sesiones.jsx'
+import { Barra } from '../components/ui.jsx'
 import { unidades } from '../data/curriculum.js'
+import Icon, { Ficha } from '../components/Icon.jsx'
+import { toast } from '../components/ui.jsx'
 
 export default function Calendario() {
   const data = useStore()
@@ -25,7 +28,7 @@ export default function Calendario() {
       <header className="titulo cal-head">
         <div>
           <h1>Calendario</h1>
-          <p>Flexible: si no alcanzas, la sesión se mueve. El avance se mide por lo aprendido, no por cumplir fechas.</p>
+          <p>Flexible: si no alcanzas, mueve la sesión. Se mide lo aprendido, no las fechas.</p>
         </div>
         <div className="toggle">
           <button className={vista === 'semana' ? 'sel' : ''} onClick={() => setVista('semana')}>Semana</button>
@@ -35,35 +38,36 @@ export default function Calendario() {
 
       {atrasadas.length > 0 && (
         <div className="card pendientes">
+          <Icon n="reloj" size={22} />
           <div>
-            <b>⏳ {atrasadas.length} {atrasadas.length === 1 ? 'sesión quedó' : 'sesiones quedaron'} pendiente{atrasadas.length > 1 && 's'}</b>
+            <b>{atrasadas.length} {atrasadas.length === 1 ? 'sesión quedó' : 'sesiones quedaron'} pendiente{atrasadas.length > 1 && 's'}</b>
             <small>No pasa nada: reprográmalas cuando puedas.</small>
           </div>
-          <button className="btn sec" onClick={() => atrasadas.forEach((s) => posponer(s.id, hoy()))}>Mover a hoy</button>
+          <button className="btn sec" onClick={() => { atrasadas.forEach((s) => posponer(s.id, hoy())); toast('Movidas a hoy') }}>Mover a hoy</button>
         </div>
       )}
 
       {vista === 'semana' ? (
         <>
           <div className="cal-nav">
-            <button onClick={() => setLunes(sumarDias(lunes, -7))}>‹</button>
+            <button onClick={() => setLunes(sumarDias(lunes, -7))} aria-label="Semana anterior"><Icon n="izq" size={18} /></button>
             <b>{bonita(lunes)} – {bonita(semana[6])}</b>
-            <button onClick={() => setLunes(sumarDias(lunes, 7))}>›</button>
+            <button onClick={() => setLunes(sumarDias(lunes, 7))} aria-label="Semana siguiente"><Icon n="der" size={18} /></button>
             {lunes !== lunesDe(hoy()) && <button className="link" onClick={() => setLunes(lunesDe(hoy()))}>Hoy</button>}
           </div>
           <div className="semana-acc">
-            <small>{hechas} de {enSemana.length} sesiones realizadas esta semana · meta flexible: {config.porSemana}</small>
+            <div className="meta-semana"><Barra pct={Math.min(100, Math.round((hechas / Math.max(config.porSemana, 1)) * 100))} color="var(--acento)" /><small><b>{hechas}</b> de {config.porSemana} sesiones esta semana</small></div>
             <div className="botones">
-              <button className="btn" onClick={() => setPropuesta(proponerSemana(data, lunes))}>✨ Planificar semana</button>
-              <button className="btn sec" onClick={() => setAjustes(true)}>⚙️</button>
+              <button className="btn" onClick={() => setPropuesta(proponerSemana(data, lunes))}><Icon n="magia" size={16} /> Planificar semana</button>
+              <button className="btn sec" onClick={() => setAjustes(true)}><Icon n="ritmo" size={16} /> Mi ritmo</button>
             </div>
           </div>
           <div className="semana">
             {semana.map((f, i) => (
               <div key={f} className={`dia ${f === hoy() ? 'hoy' : ''} ${f < hoy() ? 'pasado' : ''}`}>
-                <div className="dia-head"><span>{diasCortos[i]}</span><b>{aFecha(f).getDate()}</b></div>
+                <div className="dia-head"><span>{diasCortos[i]}</span><b>{aFecha(f).getDate()}</b>{f === hoy() && <em>Hoy</em>}</div>
                 {deDia(f).map((s) => <SesionCard key={s.id} s={s} />)}
-                <button className="agregar" onClick={() => setAgendar(f)}>+ Agregar</button>
+                <button className="agregar" onClick={() => setAgendar(f)} aria-label="Agregar sesión"><Icon n="mas" size={16} /><span>Agregar</span></button>
               </div>
             ))}
           </div>
@@ -88,9 +92,9 @@ function Mes({ mes, setMes, sesiones, onDia }) {
   return (
     <>
       <div className="cal-nav">
-        <button onClick={() => mover(-1)}>‹</button>
+        <button onClick={() => mover(-1)} aria-label="Mes anterior"><Icon n="izq" size={18} /></button>
         <b>{meses[m - 1]} {y}</b>
-        <button onClick={() => mover(1)}>›</button>
+        <button onClick={() => mover(1)} aria-label="Mes siguiente"><Icon n="der" size={18} /></button>
       </div>
       <div className="mes">
         {diasCortos.map((d) => <div key={d} className="mes-dow">{d}</div>)}
@@ -102,7 +106,7 @@ function Mes({ mes, setMes, sesiones, onDia }) {
               <div className="mes-ses">
                 {ses.slice(0, 3).map((s) => {
                   const r = ramoDe(s.unidadId)
-                  return <i key={s.id} className={s.estado} style={{ '--c': areaDeRamo(r.id).color }}>{r.icono}<em>{r.nombre}</em></i>
+                  return <i key={s.id} className={s.estado} style={{ '--c': areaDeRamo(r.id).color }}><em>{r.nombre}</em></i>
                 })}
                 {ses.length > 3 && <small>+{ses.length - 3}</small>}
               </div>
@@ -116,9 +120,9 @@ function Mes({ mes, setMes, sesiones, onDia }) {
 
 function Propuesta({ items, onClose }) {
   const [sel, setSel] = useState(items.map(() => true))
-  const confirmar = () => { items.forEach((it, i) => sel[i] && agregarSesion(it)); onClose() }
+  const confirmar = () => { items.forEach((it, i) => sel[i] && agregarSesion(it)); toast((n => `${n} ${n === 1 ? 'sesión agregada' : 'sesiones agregadas'}`)(sel.filter(Boolean).length)); onClose() }
   return (
-    <Modal titulo="✨ Propuesta para la semana" onClose={onClose}>
+    <Modal titulo="Propuesta para la semana" icono="magia" onClose={onClose}>
       {items.length === 0 ? <p>No quedan días disponibles esta semana. Prueba con la siguiente.</p> : (
         <>
           <p className="ayuda-txt">Basada en el progreso: refuerzos primero, luego la siguiente unidad de cada ramo, alternando áreas. Desmarca lo que no quieras.</p>
@@ -128,11 +132,11 @@ function Propuesta({ items, onClose }) {
             return (
               <label key={i} className="prop-item" style={{ '--c': areaDeRamo(r.id).color }}>
                 <input type="checkbox" checked={sel[i]} onChange={() => setSel(sel.map((v, j) => (j === i ? !v : v)))} />
-                <span><small>{bonita(it.fecha)} · {r.icono} {r.nombre}</small><b>{u.titulo}</b></span>
+                <Ficha x={r} color={areaDeRamo(r.id).color} size="sm" /><span><small>{bonita(it.fecha)} · {r.nombre}</small><b>{u.titulo}</b></span>
               </label>
             )
           })}
-          <button className="btn ancho" onClick={confirmar}>Agregar al calendario</button>
+          <button className="btn ancho" disabled={!sel.some(Boolean)} onClick={confirmar}><Icon n="check" size={18} /> Agregar {sel.filter(Boolean).length} al calendario</button>
         </>
       )}
     </Modal>
@@ -144,17 +148,17 @@ const nombresDias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 function AjustesSemana({ config, onClose }) {
   const toggle = (d) => setConfig({ dias: config.dias.includes(d) ? config.dias.filter((x) => x !== d) : [...config.dias, d] })
   return (
-    <Modal titulo="⚙️ Mi ritmo" onClose={onClose}>
+    <Modal titulo="Mi ritmo" icono="ritmo" onClose={onClose}>
       <label>Sesiones por semana (meta flexible)</label>
-      <div className="estados">
+      <div className="segmentos">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} className={config.porSemana === n ? 'sel' : ''} style={{ '--c': '#4f46e5' }} onClick={() => setConfig({ porSemana: n })}>{n}</button>
+          <button key={n} className={config.porSemana === n ? 'sel' : ''} onClick={() => setConfig({ porSemana: n })}>{n}</button>
         ))}
       </div>
       <label>Días preferidos</label>
-      <div className="estados">
+      <div className="segmentos">
         {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-          <button key={d} className={config.dias.includes(d) ? 'sel' : ''} style={{ '--c': '#4f46e5' }} onClick={() => toggle(d)}>{nombresDias[d]}</button>
+          <button key={d} className={config.dias.includes(d) ? 'sel' : ''} onClick={() => toggle(d)}>{nombresDias[d]}</button>
         ))}
       </div>
       <button className="btn ancho" onClick={onClose}>Listo</button>

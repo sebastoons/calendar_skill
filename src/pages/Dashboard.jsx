@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { areas, estados, unidades, ramos } from '../data/curriculum.js'
+import { areas, unidades, ramos } from '../data/curriculum.js'
 import { useStore, necesitaRespaldo, resumen, unidadesDeArea, sugerencias, continuar, areaDeRamo, ramoDe, nombreActividad } from '../store.js'
-import { hoy, sumarDias } from '../fechas.js'
-import { Barra, Chip, Link } from '../components/ui.jsx'
+import { hoy, sumarDias, aFecha } from '../fechas.js'
+import { Barra, Chip, Link, Vacio } from '../components/ui.jsx'
 import { AgendarModal, SesionCard, etiquetaFecha } from '../components/sesiones.jsx'
+import Icon, { Ficha } from '../components/Icon.jsx'
 
-const tiempos = [[15, '15 min'], [30, '30 min'], [60, '1 hora'], [null, 'Sin límite']]
+const tiempos = [[15, '15 min'], [30, '30 min'], [60, '1 h'], [null, 'Libre']]
+const saludo = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches' }
 
 export default function Dashboard() {
   const data = useStore()
@@ -16,30 +18,55 @@ export default function Dashboard() {
   const sug = sugerencias(data, { tiempo })
   const cont = continuar(data)
   const refuerzo = unidades.filter((u) => ['ayuda', 'practica'].includes(progreso[u.id]?.estado))
+  const deHoy = sesiones.filter((s) => s.fecha === hoy() && s.estado !== 'pospuesta')
+  const atrasadas = sesiones.filter((s) => s.estado === 'planificada' && s.fecha < hoy())
   const proximas = sesiones
-    .filter((s) => s.estado === 'planificada' && s.fecha <= sumarDias(hoy(), 7))
+    .filter((s) => s.estado === 'planificada' && s.fecha > hoy() && s.fecha <= sumarDias(hoy(), 7))
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
+  const fechaHoy = aFecha(hoy()).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <>
       <header className="titulo">
-        <h1>Panel de aprendizaje</h1>
-        <p>3.º básico · {ramos.length} ramos · {unidades.length} unidades</p>
+        <small className="sobre">{fechaHoy}</small>
+        <h1>{saludo()}</h1>
+        <p>{ramos.length} ramos · {unidades.length} unidades · {total.pct}% del plan completado</p>
       </header>
 
       {necesitaRespaldo(data) && (
-        <div className="aviso respaldo">💾 Han pasado más de 2 semanas sin respaldo. <a href="#/ajustes">Descargar respaldo →</a></div>
+        <a href="#/ajustes" className="aviso respaldo"><Icon n="guardar" size={18} /><span>Han pasado más de 2 semanas sin respaldo. <b>Respaldar ahora</b></span><Icon n="der" size={18} /></a>
       )}
 
+      <section className="card hoy-card">
+        <div className="sec-head">
+          <h2><Icon n="calendario" size={20} /> Hoy</h2>
+          <button className="btn sec chico" onClick={() => setAgendar('nuevo')}><Icon n="mas" size={16} /> Agregar</button>
+        </div>
+        {[...atrasadas, ...deHoy].length === 0 ? (
+          sug[0] ? (
+            <div className="hoy-vacio">
+              <p>No hay nada agendado para hoy. ¿Partimos con la sugerencia?</p>
+              <button className="btn" onClick={() => setAgendar(sug[0].u.id)}><Icon n="jugar" size={16} /> {sug[0].u.titulo}</button>
+            </div>
+          ) : <Vacio icono="check">Todo al día.</Vacio>
+        ) : (
+          <div className="lista-ses">
+            {atrasadas.map((s) => <SesionCard key={s.id} s={s} />)}
+            {deHoy.map((s) => <SesionCard key={s.id} s={s} />)}
+          </div>
+        )}
+      </section>
+
       <section className="grid kpis">
-        <div className="card kpi">
+        <div className="card kpi destacado">
           <small>Progreso general</small>
           <strong>{total.pct}%</strong>
-          <Barra pct={total.pct} color="var(--acento)" />
+          <Barra pct={total.pct} color="#fff" />
         </div>
-        {['dominado', 'practica', 'ayuda'].map((e) => (
-          <div key={e} className="card kpi">
-            <small>{estados[e].emoji} {estados[e].label}</small>
+        {[['dominado', 'Dominadas', 'check'], ['practica', 'En práctica', 'deshacer'], ['ayuda', 'Por reforzar', 'alerta']].map(([e, l, ic]) => (
+          <div key={e} className={`card kpi k-${e}`}>
+            <span className="kpi-ico"><Icon n={ic} size={18} /></span>
+            <small>{l}</small>
             <strong>{total[e]}</strong>
           </div>
         ))}
@@ -47,48 +74,56 @@ export default function Dashboard() {
 
       {cont && (
         <section className="card continuar" style={{ '--c': areaDeRamo(cont.u.ramoId).color }}>
-          <small>↩️ Continuar donde quedamos</small>
-          <p>Última sesión: <b>{cont.u.titulo}</b> ({nombreActividad(cont.u, cont.ultima.actividad)}) — <Chip estado={cont.estado} /></p>
-          {cont.ultima.nota && <p className="nota">“{cont.ultima.nota}”</p>}
+          <Ficha x={ramoDe(cont.u.id)} color={areaDeRamo(cont.u.ramoId).color} />
+          <div className="continuar-txt">
+            <small>Continuar donde quedamos</small>
+            <p><b>{cont.u.titulo}</b> · {nombreActividad(cont.u, cont.ultima.actividad)} <Chip estado={cont.estado} /></p>
+            {cont.ultima.nota && <p className="nota">“{cont.ultima.nota}”</p>}
+          </div>
           {cont.siguiente ? (
             <div className="botones">
-              <Link to={`/unidad/${cont.siguiente.id}`} className="btn sec">{cont.siguiente.id === cont.u.id ? 'Repasar esta unidad' : `Siguiente: ${cont.siguiente.titulo}`}</Link>
-              <button className="btn" onClick={() => setAgendar(cont.siguiente.id)}>📅 Agendar</button>
+              <Link to={`/unidad/${cont.siguiente.id}`} className="btn sec">{cont.siguiente.id === cont.u.id ? 'Repasar' : 'Ver siguiente'}</Link>
+              <button className="btn" onClick={() => setAgendar(cont.siguiente.id)}><Icon n="calendario" size={16} /> Agendar</button>
             </div>
-          ) : <p>🎉 ¡Ramo completo!</p>}
+          ) : <span className="chip" style={{ '--c': '#16a34a' }}><i />Ramo completo</span>}
         </section>
       )}
 
       <section>
         <div className="sec-head">
-          <h2>Siguiente lección sugerida</h2>
-          <div className="toggle chico">
-            <span>Tiempo disponible:</span>
+          <h2>Sugerencias</h2>
+          <div className="segmentos chico" role="group" aria-label="Tiempo disponible">
+            <Icon n="reloj" size={16} />
             {tiempos.map(([t, l]) => <button key={l} className={tiempo === t ? 'sel' : ''} onClick={() => setTiempo(t)}>{l}</button>)}
           </div>
         </div>
         <div className="grid sug">
-          {sug.map(({ u, r, motivo }, i) => (
-            <div key={u.id} className={`card sugerida ${i === 0 ? 'principal' : ''}`} style={{ '--c': areaDeRamo(r.id).color }}>
-              <Link to={`/unidad/${u.id}`}>
-                <small>{r.icono} {r.nombre} · Unidad {u.orden}</small>
-                <h3>{u.titulo}</h3>
-                <p>{motivo}</p>
-                <span className="meta">⏱ {u.duracion}</span>
-              </Link>
-              <button className="btn mini" onClick={() => setAgendar(u.id)}>📅 Agendar</button>
-            </div>
-          ))}
+          {sug.map(({ u, r, motivo }, i) => {
+            const c = areaDeRamo(r.id).color
+            return (
+              <div key={u.id} className={`card sugerida ${i === 0 ? 'principal' : ''}`} style={{ '--c': c }}>
+                <Link to={`/unidad/${u.id}`} className="sugerida-link">
+                  <div className="sug-top"><Ficha x={r} color={c} size="sm" /><small>{r.nombre} · Unidad {u.orden}</small></div>
+                  <h3>{u.titulo}</h3>
+                  <p>{motivo}</p>
+                </Link>
+                <div className="sug-pie">
+                  <span className="meta"><Icon n="reloj" size={14} /> {u.duracion}</span>
+                  <button className="btn mini" onClick={() => setAgendar(u.id)}><Icon n="mas" size={14} /> Agendar</button>
+                </div>
+              </div>
+            )
+          })}
         </div>
       </section>
 
       <section className="grid dos">
         <div className="card">
-          <div className="sec-head"><h2>Próximos 7 días</h2><Link to="/calendario" className="link">Ver calendario →</Link></div>
-          {proximas.length === 0 && <p className="vacio">Sin sesiones agendadas. Usa “Planificar semana” en el calendario.</p>}
+          <div className="sec-head"><h2>Próximos días</h2><Link to="/calendario" className="link">Calendario <Icon n="der" size={14} /></Link></div>
+          {proximas.length === 0 && <Vacio icono="calendario">Sin sesiones agendadas. Usa “Planificar semana” en el calendario.</Vacio>}
           {proximas.map((s) => (
             <div key={s.id} className="proxima">
-              <span className={s.fecha < hoy() ? 'tarde' : ''}>{s.fecha < hoy() ? 'Pendiente' : etiquetaFecha(s.fecha)}</span>
+              <span>{etiquetaFecha(s.fecha)}</span>
               <SesionCard s={s} compacta />
             </div>
           ))}
@@ -99,24 +134,28 @@ export default function Dashboard() {
             const s = resumen(unidadesDeArea(a.id), progreso)
             return (
               <Link key={a.id} to="/plan" className="fila-area">
-                <span>{a.icono} {a.nombre}</span>
+                <Ficha x={a} color={a.color} size="sm" />
+                <span>{a.nombre}</span>
                 <Barra pct={s.pct} color={a.color} />
                 <b>{s.pct}%</b>
               </Link>
             )
           })}
-          <h2 style={{ marginTop: 18 }}>Necesitan refuerzo</h2>
-          {refuerzo.length === 0 && <p className="vacio">Nada pendiente de refuerzo. 👌</p>}
-          {refuerzo.slice(0, 6).map((u) => (
-            <Link key={u.id} to={`/unidad/${u.id}`} className="fila-ref">
-              <span>{ramoDe(u.id).icono} {u.titulo}</span>
-              <Chip estado={progreso[u.id].estado} />
-            </Link>
-          ))}
+          {refuerzo.length > 0 && (
+            <>
+              <h2 className="mt">Necesitan refuerzo</h2>
+              {refuerzo.slice(0, 5).map((u) => (
+                <Link key={u.id} to={`/unidad/${u.id}`} className="fila-ref">
+                  <span>{u.titulo}</span>
+                  <Chip estado={progreso[u.id].estado} />
+                </Link>
+              ))}
+            </>
+          )}
         </div>
       </section>
 
-      {agendar && <AgendarModal unidadId={agendar} onClose={() => setAgendar(null)} />}
+      {agendar && <AgendarModal unidadId={agendar === 'nuevo' ? undefined : agendar} onClose={() => setAgendar(null)} />}
     </>
   )
 }

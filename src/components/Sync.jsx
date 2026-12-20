@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import Icon from './Icon.jsx'
+import { toast } from './ui.jsx'
 import { estadoSync, alCambiarSync, codigoActual, generarCodigo, normalizar, conectar, desconectar, sincronizar } from '../sync.js'
 
 export function useSync() {
@@ -8,12 +10,16 @@ export function useSync() {
 }
 
 const textos = { off: 'Desactivada', sincronizando: 'Sincronizando…', ok: 'Al día', error: 'Error', offline: 'Sin conexión (se sincroniza al volver)' }
-const iconos = { off: '', sincronizando: '🔄', ok: '☁️', error: '⚠️', offline: '📴' }
+const iconos = { off: 'nube', sincronizando: 'sync', ok: 'nube', error: 'alerta', offline: 'sinNube' }
 
-export const IndicadorSync = () => {
+export const IndicadorSync = ({ conTexto }) => {
   const e = useSync()
-  if (e.fase === 'off') return null
-  return <a href="#/ajustes" className={`sync-ind ${e.fase}`} title={`Sincronización: ${textos[e.fase]}`}>{iconos[e.fase]}</a>
+  if (e.fase === 'off') return conTexto ? <a href="#/ajustes" className="sync-ind off"><Icon n="sinNube" size={16} /><span>Sin sincronizar</span></a> : null
+  return (
+    <a href="#/ajustes" className={`sync-ind ${e.fase}`} title={`Sincronización: ${textos[e.fase]}`}>
+      <Icon n={iconos[e.fase]} size={16} />{conTexto && <span>{e.fase === 'offline' ? 'Sin conexión' : textos[e.fase]}</span>}
+    </a>
+  )
 }
 
 export function TarjetaSync() {
@@ -27,15 +33,15 @@ export function TarjetaSync() {
 
   const activar = async (c) => {
     setOcupado(true); setMsg('')
-    try { await conectar(c); setModo(null); setMsg('✅ Sincronización activada.') }
-    catch (err) { setMsg('❌ No se pudo conectar: ' + err.message) }
+    try { await conectar(c); setModo(null); toast('Sincronización activada') }
+    catch (err) { setMsg('No se pudo conectar: ' + err.message) }
     setOcupado(false)
   }
-  const copiar = async () => { try { await navigator.clipboard.writeText(actual); setMsg('📋 Código copiado') } catch { setVer(true) } }
+  const copiar = async () => { try { await navigator.clipboard.writeText(actual); toast('Código copiado') } catch { setVer(true) } }
 
   return (
     <div className="card">
-      <h3>☁️ Sincronizar teléfono y computador</h3>
+      <div className="card-tit"><span className="ficha" style={{ '--c': '#2563eb' }}><Icon n="nube" /></span><div><h3>Sincronizar dispositivos</h3><small>Teléfono y computador siempre al día</small></div></div>
       {!actual ? (
         <>
           <p>Guarda una copia en la nube y mantén todos tus dispositivos al día automáticamente. Usa un código secreto: ingrésalo una vez en cada dispositivo.</p>
@@ -70,12 +76,12 @@ export function TarjetaSync() {
         </>
       ) : (
         <>
-          <p>Estado: <b>{iconos[e.fase]} {textos[e.fase]}</b>{e.ultima && <small> · última vez {new Date(e.ultima).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })}</small>}</p>
-          {e.error && <p className="msg">⚠️ {e.error}</p>}
+          <p className="estado-sync"><span className={`sync-ind ${e.fase}`}><Icon n={iconos[e.fase]} size={16} /></span> <b>{textos[e.fase]}</b>{e.ultima && <small> · última vez {new Date(e.ultima).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })}</small>}</p>
+          {e.error && <p className="msg error">{e.error}</p>}
           <p className="ayuda-txt">Código: <code>{ver ? actual : actual.slice(0, 4) + '-••••-••••-••••-••••-' + actual.slice(-4)}</code> <button className="link" onClick={() => setVer(!ver)}>{ver ? 'ocultar' : 'mostrar'}</button></p>
           <div className="botones">
-            <button className="btn" onClick={sincronizar} disabled={e.fase === 'sincronizando'}>🔄 Sincronizar ahora</button>
-            <button className="btn sec" onClick={copiar}>📋 Copiar código</button>
+            <button className="btn" onClick={sincronizar} disabled={e.fase === 'sincronizando'}><Icon n="sync" size={16} /> Sincronizar ahora</button>
+            <button className="btn sec" onClick={copiar}><Icon n="copiar" size={16} /> Copiar código</button>
             <button className="btn sec" onClick={() => confirm('Este dispositivo dejará de sincronizar (sus datos se quedan aquí). ¿Continuar?') && desconectar()}>Desconectar</button>
           </div>
         </>
