@@ -5,6 +5,7 @@ import { hoy, sumarDias, aFecha } from '../fechas.js'
 import { Barra, Chip, Link, Vacio } from '../components/ui.jsx'
 import { AgendarModal, SesionCard, etiquetaFecha } from '../components/sesiones.jsx'
 import Icon, { Ficha } from '../components/Icon.jsx'
+import AvisoInstalar from '../components/Instalar.jsx'
 
 const tiempos = [[15, '15 min'], [30, '30 min'], [60, '1 h'], [null, 'Libre']]
 const saludo = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches' }
@@ -33,6 +34,7 @@ export default function Dashboard() {
         <p>{ramos.length} ramos · {unidades.length} unidades · {total.pct}% del plan completado</p>
       </header>
 
+      <AvisoInstalar />
       {necesitaRespaldo(data) && (
         <a href="#/ajustes" className="aviso respaldo"><Icon n="guardar" size={18} /><span>Han pasado más de 2 semanas sin respaldo. <b>Respaldar ahora</b></span><Icon n="der" size={18} /></a>
       )}
