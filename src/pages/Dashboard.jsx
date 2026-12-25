@@ -24,6 +24,10 @@ export default function Dashboard() {
   const proximas = sesiones
     .filter((s) => s.estado === 'planificada' && s.fecha > hoy() && s.fecha <= sumarDias(hoy(), 7))
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
+  const pendientes = [...atrasadas, ...deHoy].filter((s) => s.estado === 'planificada')
+  const foco = pendientes[0] ? unidades.find((u) => u.id === pendientes[0].unidadId) : sug[0]?.u
+  const focoR = foco && ramoDe(foco.id)
+  const nuevo = sesiones.length === 0 && Object.keys(progreso).length === 0
   const fechaHoy = aFecha(hoy()).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
@@ -39,25 +43,39 @@ export default function Dashboard() {
         <a href="#/ajustes" className="aviso respaldo"><Icon n="guardar" size={18} /><span>Han pasado más de 2 semanas sin respaldo. <b>Respaldar ahora</b></span><Icon n="der" size={18} /></a>
       )}
 
-      <section className="card hoy-card">
-        <div className="sec-head">
-          <h2><Icon n="calendario" size={20} /> Hoy</h2>
-          <button className="btn sec chico" onClick={() => setAgendar('nuevo')}><Icon n="mas" size={16} /> Agregar</button>
-        </div>
-        {[...atrasadas, ...deHoy].length === 0 ? (
-          sug[0] ? (
-            <div className="hoy-vacio">
-              <p>No hay nada agendado para hoy. ¿Partimos con la sugerencia?</p>
-              <button className="btn" onClick={() => setAgendar(sug[0].u.id)}><Icon n="jugar" size={16} /> {sug[0].u.titulo}</button>
-            </div>
-          ) : <Vacio icono="check">Todo al día.</Vacio>
-        ) : (
-          <div className="lista-ses">
-            {atrasadas.map((s) => <SesionCard key={s.id} s={s} />)}
-            {deHoy.map((s) => <SesionCard key={s.id} s={s} />)}
+      {nuevo && (
+        <ol className="como">
+          <li><span>1</span><b>Elige</b><small>la clase sugerida</small></li>
+          <li><span>2</span><b>Sigue</b><small>el paso a paso</small></li>
+          <li><span>3</span><b>Marca</b><small>cómo le fue</small></li>
+        </ol>
+      )}
+
+      {foco ? (
+        <section className="hero" style={{ '--c': areaDeRamo(focoR.id).color }}>
+          <small>{pendientes[0] ? (pendientes[0].fecha < hoy() ? 'Clase pendiente' : 'Clase de hoy') : 'Te sugerimos hoy'}</small>
+          <div className="hero-top">
+            <Ficha x={focoR} color={areaDeRamo(focoR.id).color} />
+            <div><span>{focoR.nombre} · Unidad {foco.orden}</span><h2>{foco.titulo}</h2></div>
           </div>
-        )}
-      </section>
+          <p><Icon n="reloj" size={15} /> {foco.duracion} · {foco.materiales.length} materiales</p>
+          <a className="btn grande" href={`#/unidad/${foco.id}?guiado`}><Icon n="jugar" size={18} /> Empezar clase</a>
+          <div className="hero-acc">
+            <a href={`#/unidad/${foco.id}`}>Ver contenido</a>
+            <button onClick={() => setAgendar(pendientes[0] ? 'nuevo' : foco.id)}>{pendientes[0] ? 'Agendar otra' : 'Agendar para después'}</button>
+          </div>
+        </section>
+      ) : <Vacio icono="check">Todo al día.</Vacio>}
+
+      {pendientes.length > 0 && (
+        <section className="card">
+          <div className="sec-head">
+            <h2><Icon n="calendario" size={20} /> Agenda de hoy</h2>
+            <button className="btn sec chico" onClick={() => setAgendar('nuevo')}><Icon n="mas" size={16} /> Agregar</button>
+          </div>
+          <div className="lista-ses">{[...atrasadas, ...deHoy].map((s) => <SesionCard key={s.id} s={s} />)}</div>
+        </section>
+      )}
 
       <section className="grid kpis">
         <div className="card kpi destacado">

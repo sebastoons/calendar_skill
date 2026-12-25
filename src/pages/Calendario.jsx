@@ -16,11 +16,13 @@ export default function Calendario() {
   const [agendar, setAgendar] = useState(null)
   const [propuesta, setPropuesta] = useState(null)
   const [ajustes, setAjustes] = useState(false)
+  const [dia, setDia] = useState(hoy())
 
   const deDia = (f) => sesiones.filter((s) => s.fecha === f && s.estado !== 'pospuesta')
   const atrasadas = sesiones.filter((s) => s.estado === 'planificada' && s.fecha < hoy())
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
   const enSemana = sesiones.filter((s) => s.fecha >= lunes && s.fecha <= semana[6])
+  const diaSel = semana.includes(dia) ? dia : semana.includes(hoy()) ? hoy() : lunes
   const hechas = enSemana.filter((s) => s.estado === 'realizada').length
 
   return (
@@ -62,9 +64,17 @@ export default function Calendario() {
               <button className="btn sec" onClick={() => setAjustes(true)}><Icon n="ritmo" size={16} /> Mi ritmo</button>
             </div>
           </div>
+          <div className="tira">
+            {semana.map((f, i) => (
+              <button key={f} className={`${f === diaSel ? 'sel' : ''} ${f === hoy() ? 'hoy' : ''}`} onClick={() => setDia(f)} aria-label={bonita(f)}>
+                <small>{diasCortos[i]}</small><b>{aFecha(f).getDate()}</b>
+                <span>{deDia(f).slice(0, 3).map((s) => <i key={s.id} />)}</span>
+              </button>
+            ))}
+          </div>
           <div className="semana">
             {semana.map((f, i) => (
-              <div key={f} className={`dia ${f === hoy() ? 'hoy' : ''} ${f < hoy() ? 'pasado' : ''}`}>
+              <div key={f} className={`dia ${f === diaSel ? 'sel' : ''} ${f === hoy() ? 'hoy' : ''} ${f < hoy() ? 'pasado' : ''}`}>
                 <div className="dia-head"><span>{diasCortos[i]}</span><b>{aFecha(f).getDate()}</b>{f === hoy() && <em>Hoy</em>}</div>
                 {deDia(f).map((s) => <SesionCard key={s.id} s={s} />)}
                 <button className="agregar" onClick={() => setAgendar(f)} aria-label="Agregar sesión"><Icon n="mas" size={16} /><span>Agregar</span></button>
@@ -73,7 +83,7 @@ export default function Calendario() {
           </div>
         </>
       ) : (
-        <Mes mes={mes} setMes={setMes} sesiones={sesiones} onDia={(f) => { setLunes(lunesDe(f)); setVista('semana') }} />
+        <Mes mes={mes} setMes={setMes} sesiones={sesiones} onDia={(f) => { setLunes(lunesDe(f)); setDia(f); setVista('semana') }} />
       )}
 
       {agendar && <AgendarModal fecha={agendar} onClose={() => setAgendar(null)} />}

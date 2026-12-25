@@ -36,7 +36,7 @@ export default function App() {
   let pagina
   if (seccion === 'plan') pagina = <Plan />
   else if (seccion === 'ramo') pagina = <Ramo id={id} />
-  else if (seccion === 'unidad') pagina = <Unidad key={id} id={id} tabInicial={query === 'eval' ? 'eval' : 'clase'} />
+  else if (seccion === 'unidad') pagina = <Unidad key={id} id={id} tabInicial={query === 'eval' ? 'eval' : 'clase'} guiadoInicial={query === 'guiado'} />
   else if (seccion === 'calendario') pagina = <Calendario />
   else if (seccion === 'editor') pagina = <EditorRamo key={id ?? 'nuevo'} id={id} />
   else if (seccion === 'progreso') pagina = <Progreso />

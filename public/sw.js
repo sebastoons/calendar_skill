@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin conexión una vez abierta.
-const CACHE = 'lifeskills-v2'
+const CACHE = 'lifeskills-v3'
 const BASE = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png']
 
 self.addEventListener('install', (e) => {
