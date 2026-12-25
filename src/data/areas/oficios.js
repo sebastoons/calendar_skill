@@ -3,7 +3,7 @@ export default {
   id: 'oficios',
   nombre: 'Oficios y Autonomía',
   icono: '🛠️',
-  color: '#0d9488',
+  color: '#008573',
   ramos: [
     {
       id: 'coc',

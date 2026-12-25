@@ -3,7 +3,7 @@ export default {
   id: 'mente',
   nombre: 'Mente y Comunicación',
   icono: '🧠',
-  color: '#7c3aed',
+  color: '#953ea3',
   ramos: [
     {
       id: 'ora',

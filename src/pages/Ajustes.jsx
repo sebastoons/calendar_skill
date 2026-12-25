@@ -36,7 +36,7 @@ export default function Ajustes() {
       <header className="titulo"><h1>Ajustes</h1><p>Instalación, sincronización y respaldos.</p></header>
 
       <div className="card">
-        <Tit icono="movil" color="#7c3aed" t="Instalar como app" s="Ábrela desde la pantalla de inicio" />
+        <Tit icono="movil" color="#953ea3" t="Instalar como app" s="Ábrela desde la pantalla de inicio" />
         {esInstalada() ? <p className="msg ok">Ya estás usando LifeSkills como app instalada.</p>
           : instalable ? (
             <>

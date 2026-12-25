@@ -3,7 +3,7 @@ export default {
   id: 'dinero',
   nombre: 'Dinero y Leyes',
   icono: '💰',
-  color: '#2563eb',
+  color: '#0d74ce',
   ramos: [
     {
       id: 'fin',

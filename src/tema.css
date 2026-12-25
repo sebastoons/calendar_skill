@@ -1,0 +1,58 @@
+/* Tema plano y táctil: Radix Colors + Nunito. Sin degradados ni sombras difusas. */
+:root {
+  --bg: #fff; --card: #fff; --suave: var(--slate-3);
+  --txt: var(--slate-12); --sub: var(--slate-11); --tenue: var(--slate-9); --borde: var(--slate-5);
+  --acento: var(--grass-11); --acento-bg: var(--grass-3); --ok: var(--grass-11);
+  --r: 18px; --r-s: 12px; --sombra: none; --sombra-h: none;
+}
+:root, body, button, input, select, textarea { font-family: 'Nunito Variable', system-ui, sans-serif; }
+h1, h2, h3, b, strong { font-weight: 800; letter-spacing: 0; }
+.card { border: 2px solid var(--borde); box-shadow: none; }
+a.card:active, button:active { transform: translateY(2px); }
+
+.btn { background: var(--grass-11); border-radius: 14px; font-weight: 800; box-shadow: 0 4px 0 var(--grass-12); margin-bottom: 4px; }
+.btn:hover { background: var(--grass-11); filter: brightness(1.08); }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.btn.sec { background: #fff; color: var(--txt); border: 2px solid var(--borde); box-shadow: 0 4px 0 var(--borde); }
+.btn.sec:hover { background: var(--slate-2); }
+.btn.peligro, .btn.mini { box-shadow: none; }
+.btn:disabled { box-shadow: none; }
+
+.logo-marca { background: var(--grass-11); border-radius: 12px; box-shadow: 0 3px 0 var(--grass-12); }
+.nav-item.activo { background: var(--acento-bg); }
+.fab { background: var(--grass-11); border-radius: 18px; box-shadow: 0 4px 0 var(--grass-12); }
+.sobre, .hero > small { text-transform: none; letter-spacing: 0; }
+.paso-et { text-transform: none; letter-spacing: 0; font-size: .85rem; }
+.ficha { border-radius: 14px; }
+.sesion { border-left: 0; border: 2px solid color-mix(in srgb, var(--c) 30%, white); border-radius: 14px; }
+.paso-decir { border-left: 0; border-radius: 16px; }
+.toast { border-radius: 14px; }
+
+/* ===== Inicio: clase del día ===== */
+.hoy-bloque { background: var(--c); color: #fff; border-radius: 24px; padding: 20px; margin-bottom: 20px; box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 65%, black); }
+.hoy-bloque h2 { font-size: 1.6rem; line-height: 1.2; margin: 4px 0 6px; color: #fff; }
+.hoy-bloque p { margin: 0 0 16px; }
+.hoy-bloque .btn { width: 100%; background: #fff; color: var(--txt); box-shadow: 0 4px 0 #0003; }
+.hoy-bloque .btn:hover { background: #fff; }
+.hoy-bloque .hero-acc a, .hoy-bloque .hero-acc button { color: #fff; }
+
+/* ===== Inicio: ruta de unidades ===== */
+.ruta-areas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px; }
+.ruta-areas button { min-height: 52px; display: grid; place-items: center; border-radius: 14px; border: 2px solid var(--borde); background: #fff; color: var(--c); }
+.ruta-areas button.sel { background: var(--c); border-color: var(--c); color: #fff; }
+.ruta-ramos { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.ruta-ramos button { flex: none; min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 2px solid var(--borde); background: #fff; font-weight: 700; }
+.ruta-ramos button.sel { border-color: var(--c); color: var(--c); }
+.ruta { list-style: none; padding: 16px 0 4px; margin: 0; max-width: 420px; }
+.ruta li { position: relative; padding-bottom: 22px; }
+.ruta li:not(:last-child)::before { content: ''; position: absolute; left: 30px; top: 60px; bottom: 0; border-left: 4px dotted var(--borde); }
+.ruta a { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; }
+.ruta .nodo { width: 64px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; font-weight: 900; background: var(--slate-4); color: var(--sub); box-shadow: 0 5px 0 var(--slate-7); }
+.ruta .hecha .nodo { background: var(--c); color: #fff; box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 65%, black); }
+.ruta .actual .nodo { background: #fff; color: var(--c); border: 4px solid var(--c); box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 65%, black); }
+.ruta small { display: block; color: var(--sub); }
+.ruta b { display: block; line-height: 1.25; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.top-movil { background: #fff; border-bottom: 2px solid var(--borde); }
+@media (max-width: 420px) { .tabs button { padding-inline: 4px; gap: 4px; font-size: .84rem; } .tabs button .icon { display: none; } }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import confetti from 'canvas-confetti'
 import { estados } from '../data/curriculum.js'
 import { useStore, setEstado, completarSesion } from '../store.js'
 import { PASOS, normClase } from '../data/clase.js'
@@ -55,6 +56,7 @@ export default function ModoGuiado({ u, onClose }) {
     const s = sesiones.find((s) => s.unidadId === u.id && s.estado === 'planificada' && s.fecha <= hoy())
     if (s) completarSesion(s.id, estado, nota.trim())
     else setEstado(u.id, estado, nota.trim(), true)
+    if (estado === 'dominado') confetti({ particleCount: 140, spread: 90, origin: { y: 0.7 }, zIndex: 999, disableForReducedMotion: true })
     toast(`Guardado: ${estados[estado].label}`)
     onClose()
   }

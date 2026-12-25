@@ -3,7 +3,7 @@ export default {
   id: 'tecnologia',
   nombre: 'Tiempo y Tecnología',
   icono: '💻',
-  color: '#d97706',
+  color: '#cc4e00',
   ramos: [
     {
       id: 'enf',

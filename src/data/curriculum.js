@@ -16,10 +16,10 @@ export const unidades = []
 export const todasLasUnidades = [] // incluye ocultas, para no romper historiales
 
 export const estados = {
-  pendiente: { label: 'No iniciado', color: '#9ca3af', emoji: '⚪' },
-  practica: { label: 'Practicando', color: '#eab308', emoji: '🟡' },
-  dominado: { label: 'Dominado', color: '#16a34a', emoji: '🟢' },
-  ayuda: { label: 'Necesita ayuda', color: '#dc2626', emoji: '🔴' },
+  pendiente: { label: 'No iniciado', color: '#8b8d98', emoji: '⚪' },
+  practica: { label: 'Practicando', color: '#ab6400', emoji: '🟡' },
+  dominado: { label: 'Dominado', color: '#2a7e3b', emoji: '🟢' },
+  ayuda: { label: 'Necesita ayuda', color: '#ce2c31', emoji: '🔴' },
 }
 
 export const trimestres = {

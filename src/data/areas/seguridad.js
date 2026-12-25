@@ -3,7 +3,7 @@ export default {
   id: 'seguridad',
   nombre: 'Seguridad y Salud',
   icono: '🛡️',
-  color: '#dc2626',
+  color: '#d13415',
   ramos: [
     {
       id: 'def',
